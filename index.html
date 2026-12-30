@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAPTAIN-QRCodeBarre : générateur de QR codes et de codes-barres</title>
+<meta name="description" content="Crée des QR codes (lien, Wi-Fi, carte de visite, paiement SEPA) et des codes-barres EAN-13 ou Code 128, en PNG ou en SVG.">
+<link rel="canonical" href="https://www.captainsoluce.fr/captain-qrcodebarre">
+<style>
+:where(*,*::before,*::after){box-sizing:border-box}
+html,body{margin:0;padding:0;background:transparent}
+:where(body){font-family:Roboto,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:17px;line-height:1.5;color:#212529}
+:where(button,input,select,textarea){font:inherit}
+:where(p){margin:0 0 16px}
+:where(.btn){display:inline-block;padding:7.2px 21.6px;border:1px solid transparent;border-radius:10px;cursor:pointer;text-decoration:none;color:inherit;background:none}
+:where(.btn-primary){background:#da2525;border-color:#da2525;color:#fff}
+:where(.btn-secondary){background:#001a39;border-color:#001a39;color:#fff}
+:where(.btn-outline-secondary){border-color:#001a39;color:#001a39}
+:where(.btn-sm){padding:4px 10px;font-size:14px}
+:where(.form-control,.form-select){display:block;width:100%;padding:6px 12px;border:0;border-radius:6.4px;background:#f0f0f0;color:#212529;font-size:16px}
+:where(.form-range){width:100%}
+#outil{display:flow-root;text-align:center}
+</style>
+</head>
+<body>
+<div id="outil">
+<style>
+.bq{max-width:1040px;margin:0 auto;padding:24px 0;color:#212529;font-size:16px;line-height:1.55}
+.bq *,.bq *::before,.bq *::after{box-sizing:border-box}
+.bq [hidden]{display:none!important}
+.bq-title{font-size:1.7rem;line-height:1.2;margin:0 0 8px;font-weight:700}
+.bq-sub{color:#5d6b78;margin:0 0 20px}
+.bq-tabs{display:flex;gap:6px;border-bottom:1px solid #d3d9df;margin:0 0 16px}
+.bq-tab{font:inherit;font-weight:600;border:1px solid transparent;border-bottom:0;background:none;color:#5d6b78;padding:9px 18px;border-radius:6px 6px 0 0;cursor:pointer;margin-bottom:-1px}
+.bq-tab.on{background:#fff;border-color:#d3d9df;color:#212529}
+.bq-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.bq-box{background:#fff;border:1px solid #d3d9df;border-radius:6px;padding:16px 18px}
+.bq label.bq-l{display:block;font-size:.88rem;font-weight:600;color:#3d4852;margin:0 0 4px}
+.bq-form{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:12px}
+.bq-form .bq-wide{grid-column:1/-1}
+.bq-form textarea{min-height:90px;resize:vertical}
+.bq-chk{display:flex;align-items:center;gap:6px;font-size:.92rem;margin:0}
+.bq-help{color:#5d6b78;font-size:.86rem;margin:8px 0 0}
+.bq-msg{font-size:.9rem;margin:10px 0 0;min-height:1.2em}
+.bq-msg.err{color:#c0392b;font-weight:600}
+.bq-msg.warn{color:#8a5a00}
+.bq-prev{display:flex;align-items:center;justify-content:center;min-height:220px;padding:12px;border-radius:6px;background:repeating-conic-gradient(#f4f6f8 0 25%,#eaeef1 0 50%) 0 0/16px 16px;overflow:auto}
+.bq-prev svg{max-width:100%;height:auto;display:block}
+.bq-prev .bq-ph{color:#5d6b78;font-size:.92rem;text-align:center;padding:20px}
+.bq-info{font-size:.86rem;color:#5d6b78;margin:8px 0 12px;font-variant-numeric:tabular-nums}
+.bq-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.bq-colors{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bq-colors input[type=color]{width:42px;height:32px;padding:2px;border:1px solid #c9d1d9;border-radius:4px;background:#fff}
+.bq-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.bq-adv{margin-top:14px}
+.bq-logo{grid-column:1/-1;border-top:1px solid #eef1f4;padding-top:10px}
+.bq-logo img{width:36px;height:36px;object-fit:contain;border:1px solid #d3d9df;border-radius:4px;background:#fff}
+.bq-adv summary{cursor:pointer;color:#5d6b78;font-size:.9rem}
+.bq-adv textarea{width:100%;min-height:90px;margin-top:6px;font:12px/1.5 ui-monospace,Consolas,monospace}
+@media (max-width:760px){.bq-grid{grid-template-columns:1fr}.bq-form{grid-template-columns:1fr}}
+</style><div class="bq" id="bq">
+  <div class="bq-title">Générateur de QR codes et de codes-barres</div>
+  <p class="bq-sub">Créez des QR codes (lien, carte de visite, Wi-Fi, paiement SEPA…) et des codes-barres (EAN-13, Code 128, GS1-128…), puis téléchargez-les en PNG ou en SVG pour l’impression. Tout est calculé dans votre navigateur.</p>
+
+  <div class="bq-tabs" role="tablist">
+    <button type="button" class="bq-tab on" data-tab="qr" role="tab">QR code</button>
+    <button type="button" class="bq-tab" data-tab="bc" role="tab">Code-barres</button>
+  </div>
+
+  
+  <div id="bq-pane-qr">
+    <div class="bq-grid">
+      <div class="bq-box">
+        <label class="bq-l" for="bq-type">Type de contenu</label>
+        <select class="form-select" id="bq-type"></select>
+        <p class="bq-help" id="bq-thelp"></p>
+        <div class="bq-form" id="bq-form"></div>
+        <details class="bq-adv">
+          <summary>Voir le contenu encodé</summary>
+          <textarea class="form-control" id="bq-payload" readonly="" aria-label="Contenu encodé"></textarea>
+        </details>
+      </div>
+      <div class="bq-box">
+        <div class="bq-prev" id="bq-qprev"></div>
+        <p class="bq-info" id="bq-qinfo"></p>
+        <div class="bq-opts">
+          <div>
+            <label class="bq-l" for="bq-ecc">Correction d’erreur</label>
+            <select class="form-select" id="bq-ecc">
+              <option value="0">Faible (7 %)</option>
+              <option value="1" selected="">Moyenne (15 %)</option>
+              <option value="2">Élevée (25 %)</option>
+              <option value="3">Maximale (30 %)</option>
+            </select>
+          </div>
+          <div>
+            <label class="bq-l" for="bq-qsize">Taille de l’image (px)</label>
+            <input type="number" class="form-control" id="bq-qsize" value="600" min="100" max="4000" step="50"/>
+          </div>
+          <div>
+            <label class="bq-l" for="bq-margin">Marge (modules)</label>
+            <input type="number" class="form-control" id="bq-margin" value="4" min="0" max="10"/>
+          </div>
+          <div>
+            <label class="bq-l">Couleurs</label>
+            <div class="bq-colors">
+              <input type="color" id="bq-qfg" value="#000000" aria-label="Couleur du QR code"/>
+              <input type="color" id="bq-qbg" value="#ffffff" aria-label="Couleur du fond"/>
+              <label class="bq-chk"><input type="checkbox" id="bq-qtr"/> Fond transparent</label>
+            </div>
+          </div>
+          <div class="bq-logo">
+            <label class="bq-l">Logo au centre</label>
+            <div class="bq-colors">
+              <button type="button" class="btn btn-sm btn-secondary" id="bq-logo-btn">Ajouter un logo</button>
+              <input type="file" id="bq-logo" accept="image/*" hidden=""/>
+              <img id="bq-logo-th" alt="Aperçu du logo ajouté au centre du QR code" hidden="" loading="lazy"/>
+              <button type="button" class="btn btn-sm btn-outline-secondary" id="bq-logo-del" hidden="">Retirer le logo</button>
+            </div>
+            <div class="bq-logo-set" id="bq-logo-set" hidden="">
+              <label class="bq-l" for="bq-logo-size" style="margin-top:8px">Taille du logo : <span id="bq-logo-sv">22</span> % de la largeur</label>
+              <input type="range" class="form-range" id="bq-logo-size" min="10" max="30" step="1" value="22"/>
+              <label class="bq-chk"><input type="checkbox" id="bq-logo-pad" checked=""/> Cadre uni autour du logo (recommandé)</label>
+              <label class="bq-chk" style="margin-top:4px"><input type="checkbox" id="bq-logo-round" checked=""/> Coins arrondis</label>
+            </div>
+          </div>
+        </div>
+        <p class="bq-msg" id="bq-qmsg"></p>
+        <div class="bq-btns">
+          <button type="button" class="btn btn-primary" id="bq-qpng">Télécharger en PNG</button>
+          <button type="button" class="btn btn-secondary" id="bq-qsvg">Télécharger en SVG</button>
+          <button type="button" class="btn btn-secondary" id="bq-qcopy">Copier l’image</button>
+          <button type="button" class="btn btn-secondary" id="bq-qfile" hidden=""></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="bq-pane-bc" hidden="">
+    <div class="bq-grid">
+      <div class="bq-box">
+        <label class="bq-l" for="bq-bfmt">Format</label>
+        <select class="form-select" id="bq-bfmt">
+          <option value="ean13">EAN-13 (produits en magasin, Europe)</option>
+          <option value="ean8">EAN-8 (petits emballages)</option>
+          <option value="upca">UPC-A (produits, Amérique du Nord)</option>
+          <option value="code128">Code 128 (texte, logistique, étiquettes)</option>
+          <option value="gs1128">GS1-128 (étiquettes logistiques GS1)</option>
+          <option value="code39">Code 39 (industrie, badges, inventaire)</option>
+          <option value="itf14">ITF-14 (cartons et colis)</option>
+        </select>
+        <p class="bq-help" id="bq-bhelp"></p>
+        <div style="margin-top:12px">
+          <label class="bq-l" for="bq-bdata">Données à encoder</label>
+          <div style="display:flex;gap:8px">
+            <input type="text" class="form-control" id="bq-bdata" autocomplete="off" spellcheck="false"/>
+            <button type="button" class="btn btn-secondary" id="bq-bex">Exemple</button>
+          </div>
+          <label class="bq-chk" id="bq-b39w" style="margin-top:8px" hidden=""><input type="checkbox" id="bq-b39c"/> Ajouter un caractère de contrôle (modulo 43)</label>
+        </div>
+        <p class="bq-msg" id="bq-bmsg"></p>
+      </div>
+      <div class="bq-box">
+        <div class="bq-prev" id="bq-bprev"></div>
+        <p class="bq-info" id="bq-binfo"></p>
+        <div class="bq-opts">
+          <div>
+            <label class="bq-l" for="bq-bx">Largeur d’une barre fine (px)</label>
+            <input type="number" class="form-control" id="bq-bx" value="3" min="1" max="10"/>
+          </div>
+          <div>
+            <label class="bq-l" for="bq-bh">Hauteur des barres (px)</label>
+            <input type="number" class="form-control" id="bq-bh" value="120" min="20" max="1000"/>
+          </div>
+          <div>
+            <label class="bq-l">Couleurs</label>
+            <div class="bq-colors">
+              <input type="color" id="bq-bfg" value="#000000" aria-label="Couleur des barres"/>
+              <input type="color" id="bq-bbg" value="#ffffff" aria-label="Couleur du fond"/>
+              <label class="bq-chk"><input type="checkbox" id="bq-btr"/> Transparent</label>
+            </div>
+          </div>
+          <div>
+            <label class="bq-l">Texte</label>
+            <label class="bq-chk"><input type="checkbox" id="bq-btxt" checked=""/> Afficher le texte lisible</label>
+          </div>
+        </div>
+        <div class="bq-btns">
+          <button type="button" class="btn btn-primary" id="bq-bpng">Télécharger en PNG</button>
+          <button type="button" class="btn btn-secondary" id="bq-bsvg">Télécharger en SVG</button>
+          <button type="button" class="btn btn-secondary" id="bq-bcopy">Copier l’image</button>
+        </div>
+        <p class="bq-help">Pour l’impression, préférez le SVG (vectoriel, net à toutes les tailles). Laissez toujours une marge blanche autour du code et testez-le avec un lecteur avant une impression en série.</p>
+      </div>
+    </div>
+  </div>
+</div><script>
+(function () {
+  var root = document.getElementById("bq");
+  if (!root || root._bqReady) return;
+  root._bqReady = true;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/[<]/g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
+  var FNC1 = String.fromCharCode(29);
+  var noAccent = function (s) { return String(s).normalize("NFD").replace(/\p{M}/gu, ""); };
+
+  /* =============================================================
+     Encodeur QR code (mode octet UTF-8, niveaux L/M/Q/H, versions 1 à 40)
+     ============================================================= */
+  var QR = (function () {
+    var ECC = [
+      [-1, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+      [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28],
+      [-1, 13, 22, 18, 26, 18, 24, 18, 22, 20, 24, 28, 26, 24, 20, 30, 24, 28, 28, 26, 30, 28, 30, 30, 30, 30, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+      [-1, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24, 30, 28, 28, 26, 28, 30, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30]
+    ];
+    var BLK = [
+      [-1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25],
+      [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49],
+      [-1, 1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 8, 10, 12, 16, 12, 17, 16, 18, 21, 20, 23, 23, 25, 27, 29, 34, 34, 35, 38, 40, 43, 45, 48, 51, 53, 56, 59, 62, 65, 68],
+      [-1, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25, 25, 34, 30, 32, 35, 37, 40, 42, 45, 48, 51, 54, 57, 60, 63, 66, 70, 74, 77, 81]
+    ];
+    var FMT = [1, 0, 3, 2];
+    function mul(x, y) { var z = 0; for (var i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; }
+    function rsDiv(d) {
+      var r = []; for (var i = 0; i !== d - 1; i++) r.push(0); r.push(1);
+      var rt = 1;
+      for (var k = 0; k !== d; k++) {
+        for (var j = 0; j !== r.length; j++) { r[j] = mul(r[j], rt); if (j + 1 !== r.length) r[j] ^= r[j + 1]; }
+        rt = mul(rt, 2);
+      }
+      return r;
+    }
+    function rsRem(data, div) {
+      var r = div.map(function () { return 0; });
+      data.forEach(function (b) { var f = b ^ r.shift(); r.push(0); div.forEach(function (c, i) { r[i] ^= mul(c, f); }); });
+      return r;
+    }
+    function rawMods(v) { var r = (16 * v + 128) * v + 64; if (v >= 2) { var n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; } return r; }
+    function dataCw(v, e) { return Math.floor(rawMods(v) / 8) - ECC[e][v] * BLK[e][v]; }
+    function align(v, size) {
+      if (v === 1) return [];
+      var n = Math.floor(v / 7) + 2, step = v === 32 ? 26 : Math.ceil((v * 4 + 4) / (n * 2 - 2)) * 2, r = [6];
+      for (var p = size - 7; r.length !== n; p -= step) r.splice(1, 0, p);
+      return r;
+    }
+    var MASKS = [
+      function (x, y) { return (x + y) % 2 === 0; },
+      function (x, y) { return y % 2 === 0; },
+      function (x) { return x % 3 === 0; },
+      function (x, y) { return (x + y) % 3 === 0; },
+      function (x, y) { return (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0; },
+      function (x, y) { return x * y % 2 + x * y % 3 === 0; },
+      function (x, y) { return (x * y % 2 + x * y % 3) % 2 === 0; },
+      function (x, y) { return ((x + y) % 2 + x * y % 3) % 2 === 0; }
+    ];
+    function penalty(G) {
+      var n = G.length, p = 0, dark = 0, x, y;
+      var lines = [];
+      for (y = 0; y !== n; y++) { lines.push(G[y]); var col = []; for (x = 0; x !== n; x++) col.push(G[x][y]); lines.push(col); }
+      var pa = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0], pb = pa.slice().reverse();
+      lines.forEach(function (L) {
+        var run = 1;
+        for (var i = 1; i !== n + 1; i++) {
+          if (i !== n && L[i] === L[i - 1]) run++;
+          else { if (run >= 5) p += run - 2; run = 1; }
+        }
+        for (var s = 0; s + 11 !== n + 1; s++) {
+          var ma = true, mb = true;
+          for (var k = 0; k !== 11; k++) { var b = L[s + k] ? 1 : 0; if (b !== pa[k]) ma = false; if (b !== pb[k]) mb = false; }
+          if (ma) p += 40; if (mb) p += 40;
+        }
+      });
+      for (y = 0; y !== n - 1; y++) for (x = 0; x !== n - 1; x++) {
+        var c = G[y][x]; if (c === G[y][x + 1] && c === G[y + 1][x] && c === G[y + 1][x + 1]) p += 3;
+      }
+      for (y = 0; y !== n; y++) for (x = 0; x !== n; x++) if (G[y][x]) dark++;
+      var tot = n * n;
+      p += (Math.ceil(Math.abs(dark * 20 - tot * 10) / tot) - 1) * 10;
+      return p;
+    }
+    function encode(text, e) {
+      var bytes = Array.from(new TextEncoder().encode(text));
+      var v, cap;
+      for (v = 1; v !== 41; v++) { cap = dataCw(v, e) * 8; if (4 + (v >= 10 ? 16 : 8) + bytes.length * 8 <= cap) break; }
+      if (v === 41) return null;
+      var bits = [];
+      var put = function (val, n) { for (var i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+      put(4, 4); put(bytes.length, v >= 10 ? 16 : 8);
+      bytes.forEach(function (b) { put(b, 8); });
+      put(0, Math.min(4, cap - bits.length));
+      put(0, (8 - bits.length % 8) % 8);
+      for (var pad = 0xEC; bits.length !== cap; pad ^= 0xEC ^ 0x11) put(pad, 8);
+      var data = [];
+      for (var i = 0; i !== bits.length; i += 8) { var b = 0; for (var j = 0; j !== 8; j++) b = (b << 1) | bits[i + j]; data.push(b); }
+
+      var nb = BLK[e][v], el = ECC[e][v], raw = Math.floor(rawMods(v) / 8), nShort = nb - raw % nb, sLen = Math.floor(raw / nb);
+      var div = rsDiv(el), blocks = [], k = 0;
+      for (i = 0; i !== nb; i++) {
+        var d = data.slice(k, k + sLen - el + (i >= nShort ? 1 : 0)); k += d.length;
+        var ec = rsRem(d, div); if (i < nShort) d.push(0);
+        blocks.push(d.concat(ec));
+      }
+      var all = [];
+      for (i = 0; i !== blocks[0].length; i++) for (j = 0; j !== nb; j++) if (i !== sLen - el || j >= nShort) all.push(blocks[j][i]);
+
+      var size = v * 4 + 17, M = [], F = [], y, x;
+      for (y = 0; y !== size; y++) { M.push(new Array(size).fill(false)); F.push(new Array(size).fill(false)); }
+      var set = function (x, y, dk) { M[y][x] = dk; F[y][x] = true; };
+      for (i = 0; i !== size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+      [[3, 3], [size - 4, 3], [3, size - 4]].forEach(function (c) {
+        for (var dy = -4; dy !== 5; dy++) for (var dx = -4; dx !== 5; dx++) {
+          var xx = c[0] + dx, yy = c[1] + dy;
+          if (xx >= 0 && yy >= 0 && xx !== size && yy !== size && xx < size && yy < size) {
+            var dist = Math.max(Math.abs(dx), Math.abs(dy)); set(xx, yy, dist !== 2 && dist !== 4);
+          }
+        }
+      });
+      var ap = align(v, size), na = ap.length;
+      for (i = 0; i !== na; i++) for (j = 0; j !== na; j++) {
+        if ((i === 0 && j === 0) || (i === 0 && j === na - 1) || (i === na - 1 && j === 0)) continue;
+        for (var dy = -2; dy !== 3; dy++) for (var dx = -2; dx !== 3; dx++) set(ap[i] + dx, ap[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+      }
+      var drawFmt = function (G, mask) {
+        var dd = FMT[e] << 3 | mask, r = dd;
+        for (var q = 0; q !== 10; q++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+        var bb = (dd << 10 | r) ^ 0x5412, g = function (q) { return ((bb >>> q) & 1) !== 0; };
+        for (q = 0; q !== 6; q++) G[q][8] = g(q);
+        G[7][8] = g(6); G[8][8] = g(7); G[8][7] = g(8);
+        for (q = 9; q !== 15; q++) G[8][14 - q] = g(q);
+        for (q = 0; q !== 8; q++) G[8][size - 1 - q] = g(q);
+        for (q = 8; q !== 15; q++) G[size - 15 + q][8] = g(q);
+        G[size - 8][8] = true;
+      };
+      drawFmt(M, 0);
+      for (i = 0; i !== 9; i++) { F[i][8] = true; F[8][i] = true; }
+      for (i = 0; i !== 8; i++) { F[8][size - 1 - i] = true; F[size - 1 - i][8] = true; }
+      if (v >= 7) {
+        var rr = v; for (i = 0; i !== 12; i++) rr = (rr << 1) ^ ((rr >>> 11) * 0x1F25);
+        var vb = v << 12 | rr;
+        for (i = 0; i !== 18; i++) { var bit = ((vb >>> i) & 1) !== 0, a = size - 11 + i % 3, c2 = Math.floor(i / 3); set(a, c2, bit); set(c2, a, bit); }
+      }
+      var idx = 0;
+      for (var right = size - 1; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        for (var vert = 0; vert !== size; vert++) for (j = 0; j !== 2; j++) {
+          x = right - j; var up = ((right + 1) & 2) === 0; y = up ? size - 1 - vert : vert;
+          if (!F[y][x] && idx !== all.length * 8) { M[y][x] = ((all[idx >>> 3] >>> (7 - (idx & 7))) & 1) !== 0; idx++; }
+        }
+      }
+      var best = null, bestP = Infinity, bestM = 0;
+      for (var m = 0; m !== 8; m++) {
+        var G = M.map(function (row) { return row.slice(); });
+        for (y = 0; y !== size; y++) for (x = 0; x !== size; x++) if (!F[y][x] && MASKS[m](x, y)) G[y][x] = !G[y][x];
+        drawFmt(G, m);
+        var pen = penalty(G);
+        if (pen < bestP) { bestP = pen; best = G; bestM = m; }
+      }
+      return {size: size, version: v, mask: bestM, bytes: bytes.length, modules: best};
+    }
+    return {encode: encode};
+  })();
+
+  /* =============================================================
+     Encodeurs de codes-barres 1D (renvoient une chaîne de modules 1 = barre)
+     ============================================================= */
+  var EAN_L = ["0001101", "0011001", "0010011", "0111101", "0100011", "0110001", "0101111", "0111011", "0110111", "0001011"];
+  var EAN_R = EAN_L.map(function (s) { return s.replace(/./g, function (c) { return c === "1" ? "0" : "1"; }); });
+  var EAN_G = EAN_R.map(function (s) { return s.split("").reverse().join(""); });
+  var EAN_P = ["LLLLLL", "LLGLGG", "LLGGLG", "LLGGGL", "LGLLGG", "LGGLLG", "LGGGLL", "LGLGLG", "LGLGGL", "LGGLGL"];
+  function gtinCheck(d) { var s = 0, w = 3; for (var i = d.length - 1; i >= 0; i--) { s += +d[i] * w; w = 4 - w; } return (10 - s % 10) % 10; }
+  function gtin(raw, len, name) {
+    var d = raw.replace(/[\s-]/g, "");
+    if (!/^\d+$/.test(d)) return {err: name + " : uniquement des chiffres."};
+    if (d.length === len - 1) return {d: d + gtinCheck(d), auto: true};
+    if (d.length !== len) return {err: name + " : saisissez " + (len - 1) + " chiffres (la clé de contrôle est ajoutée automatiquement) ou " + len + " chiffres."};
+    var c = gtinCheck(d.slice(0, -1));
+    if (+d[len - 1] !== c) return {err: "Clé de contrôle incorrecte : le dernier chiffre devrait être " + c + " (" + d.slice(0, -1) + c + ")."};
+    return {d: d};
+  }
+  function ean13(d) {
+    var s = "101", p = EAN_P[+d[0]], i;
+    for (i = 1; i !== 7; i++) s += (p[i - 1] === "L" ? EAN_L : EAN_G)[+d[i]];
+    s += "01010";
+    for (i = 7; i !== 13; i++) s += EAN_R[+d[i]];
+    return s + "101";
+  }
+  function ean8(d) {
+    var s = "101", i;
+    for (i = 0; i !== 4; i++) s += EAN_L[+d[i]];
+    s += "01010";
+    for (i = 4; i !== 8; i++) s += EAN_R[+d[i]];
+    return s + "101";
+  }
+
+  var C128 = ("212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 " +
+    "221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 " +
+    "231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 " +
+    "314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 " +
+    "111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 " +
+    "114131 311141 411131 211412 211214 211232 2331112").split(" ");
+  function code128(s) {
+    for (var t = 0; t !== s.length; t++) {
+      var cc = s.charCodeAt(t);
+      if (s[t] !== FNC1 && (cc < 32 || cc > 126)) return {err: "Caractère non pris en charge : « " + s[t] + " ». Utilisez les lettres sans accent, les chiffres et les symboles courants."};
+    }
+    var run = function (k) { var n = 0; while (k + n !== s.length && /[0-9]/.test(s[k + n])) n++; return n; };
+    var vals = [], set, i = 0, k0 = 0;
+    while (s[k0] === FNC1) k0++;
+    var r0 = run(k0);
+    if (r0 >= 4 || (r0 >= 2 && k0 + r0 === s.length)) { set = "C"; vals.push(105); } else { set = "B"; vals.push(104); }
+    while (i !== s.length) {
+      if (s[i] === FNC1) { vals.push(102); i++; continue; }
+      if (set === "C") {
+        if (run(i) >= 2) { vals.push(+s.substr(i, 2)); i += 2; } else { vals.push(100); set = "B"; }
+        continue;
+      }
+      var r = run(i);
+      if (r >= 4) {
+        if (r % 2 === 1) { vals.push(s.charCodeAt(i) - 32); i++; }
+        vals.push(99); set = "C"; continue;
+      }
+      vals.push(s.charCodeAt(i) - 32); i++;
+    }
+    var sum = vals[0];
+    for (var j = 1; j !== vals.length; j++) sum += j * vals[j];
+    vals.push(sum % 103); vals.push(106);
+    var out = "";
+    vals.forEach(function (v) { var p = C128[v]; for (var q = 0; q !== p.length; q++) out += (q % 2 === 0 ? "1" : "0").repeat(+p[q]); });
+    return {m: out};
+  }
+  var GS1_FIXED = ["00", "01", "02", "03", "04", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "31", "32", "33", "34", "35", "36", "41"];
+  function gs1(raw) {
+    var t = raw.trim();
+    if (!/^(\(\d{2,4}\)[^()]+)+$/.test(t)) return {err: "Format attendu : identifiants entre parenthèses suivis de leur valeur, par exemple (01)03453120000011(17)261231(10)LOT42."};
+    var parts = [], re = /\((\d{2,4})\)([^()]+)/g, m;
+    while ((m = re.exec(t))) parts.push([m[1], m[2]]);
+    var s = FNC1, warn = "";
+    parts.forEach(function (p, i) {
+      s += p[0] + p[1];
+      if (i !== parts.length - 1 && GS1_FIXED.indexOf(p[0].slice(0, 2)) === -1) s += FNC1;
+      if (p[0] === "01" || p[0] === "02") {
+        if (!/^\d{14}$/.test(p[1])) warn = "L’identifiant (" + p[0] + ") doit contenir 14 chiffres.";
+        else if (+p[1][13] !== gtinCheck(p[1].slice(0, 13))) warn = "Clé de contrôle du GTIN (" + p[0] + ") incorrecte : le dernier chiffre devrait être " + gtinCheck(p[1].slice(0, 13)) + ".";
+      }
+    });
+    var r = code128(s);
+    if (r.err) return r;
+    r.text = parts.map(function (p) { return "(" + p[0] + ")" + p[1]; }).join("");
+    r.warn = warn;
+    return r;
+  }
+  var C39_CH = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%";
+  var C39_P = ("000110100 100100001 001100001 101100000 000110001 100110000 001110000 000100101 100100100 001100100 " +
+    "100001001 001001001 101001000 000011001 100011000 001011000 000001101 100001100 001001100 000011100 " +
+    "100000011 001000011 101000010 000010011 100010010 001010010 000000111 100000110 001000110 000010110 " +
+    "110000001 011000001 111000000 010010001 110010000 011010000 010000101 110000100 011000100 010101000 " +
+    "010100010 010001010 000101010 010010100").split(" ");
+  function code39(raw, check) {
+    var s = raw.toUpperCase();
+    for (var i = 0; i !== s.length; i++) if (C39_CH.indexOf(s[i]) === -1) return {err: "Code 39 : caractère « " + s[i] + " » non autorisé. Seuls les majuscules, chiffres, espace et - . $ / + % sont acceptés."};
+    var full = s;
+    if (check) { var sum = 0; for (i = 0; i !== s.length; i++) sum += C39_CH.indexOf(s[i]); full += C39_CH[sum % 43]; }
+    var out = "";
+    ("*" + full + "*").split("").forEach(function (c, n) {
+      var p = c === "*" ? C39_P[43] : C39_P[C39_CH.indexOf(c)];
+      if (n) out += "0";
+      for (var j = 0; j !== 9; j++) out += (j % 2 === 0 ? "1" : "0").repeat(p[j] === "1" ? 3 : 1);
+    });
+    return {m: out, text: full};
+  }
+  var ITF_P = ["00110", "10001", "01001", "11000", "00101", "10100", "01100", "00011", "10010", "01010"];
+  function itf(d) {
+    var out = "1010";
+    for (var i = 0; i !== d.length; i += 2) {
+      var a = ITF_P[+d[i]], b = ITF_P[+d[i + 1]];
+      for (var j = 0; j !== 5; j++) { out += "1".repeat(a[j] === "1" ? 3 : 1); out += "0".repeat(b[j] === "1" ? 3 : 1); }
+    }
+    return out + "11101";
+  }
+
+  var BC = {
+    ean13: {help: "12 chiffres : la clé de contrôle (13e chiffre) est calculée automatiquement. Les numéros officiels pour la vente en magasin sont attribués par GS1 France.", ex: "376123456789", ph: "12 ou 13 chiffres"},
+    ean8: {help: "7 chiffres : la clé de contrôle (8e chiffre) est calculée automatiquement.", ex: "9638507", ph: "7 ou 8 chiffres"},
+    upca: {help: "11 chiffres : la clé de contrôle (12e chiffre) est calculée automatiquement.", ex: "03600029145", ph: "11 ou 12 chiffres"},
+    code128: {help: "Lettres (sans accent), chiffres et symboles. Le format le plus polyvalent pour les étiquettes internes, numéros de série et références.", ex: "REF-2026-00042", ph: "Texte à encoder"},
+    gs1128: {help: "Identifiants d’application GS1 entre parenthèses : (01) GTIN, (17) date de péremption AAMMJJ, (10) lot, (21) numéro de série, (37) quantité…", ex: "(01)03453120000011(17)261231(10)LOT42", ph: "(01)…(17)…(10)…"},
+    code39: {help: "Majuscules, chiffres, espace et - . $ / + %. Les minuscules sont converties en majuscules.", ex: "INV-2026-042", ph: "Texte en majuscules"},
+    itf14: {help: "13 chiffres (GTIN-14) : la clé de contrôle est calculée automatiquement. Imprimé avec des barres de protection, typique des cartons.", ex: "1376123456789", ph: "13 ou 14 chiffres"}
+  };
+
+  function buildBarcode() {
+    var f = $("bq-bfmt").value, raw = $("bq-bdata").value, r, layout = "center", text = raw, quiet = 10, info = "";
+    if (!raw.trim()) return {empty: true};
+    if (f === "ean13" || f === "ean8" || f === "upca" || f === "itf14") {
+      var len = {ean13: 13, ean8: 8, upca: 12, itf14: 14}[f];
+      var g = gtin(raw, len, {ean13: "EAN-13", ean8: "EAN-8", upca: "UPC-A", itf14: "ITF-14"}[f]);
+      if (g.err) return {err: g.err};
+      text = g.d;
+      info = g.auto ? "Clé de contrôle ajoutée : " + g.d[len - 1] : "Clé de contrôle vérifiée";
+      if (f === "ean13") { r = {m: ean13(g.d)}; layout = "ean13"; quiet = 11; }
+      else if (f === "ean8") { r = {m: ean8(g.d)}; layout = "ean8"; quiet = 7; }
+      else if (f === "upca") { r = {m: ean13("0" + g.d)}; layout = "upca"; quiet = 11; }
+      else { r = {m: itf(g.d)}; layout = "itf"; quiet = 10; }
+    } else if (f === "code128") {
+      r = code128(raw); if (r.err) return r;
+    } else if (f === "gs1128") {
+      r = gs1(raw); if (r.err) return r; text = r.text;
+    } else {
+      r = code39(raw, $("bq-b39c").checked); if (r.err) return r; text = r.text;
+      if ($("bq-b39c").checked) info = "Caractère de contrôle : " + r.text.slice(-1);
+    }
+    return {m: r.m, text: text, layout: layout, quiet: quiet, info: info, warn: r.warn || ""};
+  }
+
+  function barcodeSVG(b, scale) {
+    var X = Math.max(1, parseInt($("bq-bx").value, 10) || 2) * scale;
+    var H = Math.max(10, parseInt($("bq-bh").value, 10) || 100) * scale;
+    var showT = $("bq-btxt").checked, fg = $("bq-bfg").value, tr = $("bq-btr").checked, bg = $("bq-bbg").value;
+    var n = b.m.length, q = b.quiet, fs = showT ? Math.max(8 * scale, Math.round(X * 7.5)) : 0;
+    var bearer = b.layout === "itf" ? 2 * X : 0, pad = 2 * X;
+    var W = (n + 2 * q) * X, top = pad + bearer, TH = showT ? fs * 1.25 : 0;
+    var guard = function () { return false; };
+    if (b.layout === "ean13") guard = function (i) { return i < 3 || (i >= 45 && i < 50) || i >= 92; };
+    if (b.layout === "upca") guard = function (i) { return i < 10 || (i >= 45 && i < 50) || i >= 85; };
+    if (b.layout === "ean8") guard = function (i) { return i < 3 || (i >= 31 && i < 36) || i >= 64; };
+    var ext = showT && b.layout !== "center" && b.layout !== "itf" ? fs * 0.55 : 0;
+    var totalH = top + H + bearer + TH + pad;
+    var out = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + totalH + '" viewBox="0 0 ' + W + " " + totalH + '" shape-rendering="crispEdges">';
+    if (!tr) out += '<rect width="100%" height="100%" fill="' + bg + '"/>';
+    var rects = "", i = 0;
+    while (i !== n) {
+      if (b.m[i] === "1") {
+        var j = i; while (j !== n && b.m[j] === "1" && guard(j) === guard(i)) j++;
+        rects += '<rect x="' + (q + i) * X + '" y="' + top + '" width="' + (j - i) * X + '" height="' + (H + (guard(i) ? ext : 0)) + '"/>';
+        i = j;
+      } else i++;
+    }
+    if (bearer) rects += '<rect x="0" y="' + pad + '" width="' + W + '" height="' + bearer + '"/><rect x="0" y="' + (top + H) + '" width="' + W + '" height="' + bearer + '"/>';
+    out += '<g fill="' + fg + '">' + rects + "</g>";
+    if (showT) {
+      var ty = top + H + bearer + fs, tx = function (mod) { return (q + mod) * X; };
+      var T = function (s, x, size, anchor) { return '<text x="' + x + '" y="' + ty + '" font-size="' + (size || fs) + '" text-anchor="' + (anchor || "middle") + '">' + esc(s) + "</text>"; };
+      var txt = "", d = b.text;
+      if (b.layout === "ean13") {
+        txt += T(d[0], tx(-2), fs, "end");
+        for (var a = 1; a !== 7; a++) txt += T(d[a], tx(3 + 7 * (a - 1) + 3.5));
+        for (a = 7; a !== 13; a++) txt += T(d[a], tx(50 + 7 * (a - 7) + 3.5));
+      } else if (b.layout === "upca") {
+        txt += T(d[0], tx(-2), fs * 0.8, "end");
+        for (a = 1; a !== 6; a++) txt += T(d[a], tx(3 + 7 * a + 3.5));
+        for (a = 6; a !== 11; a++) txt += T(d[a], tx(50 + 7 * (a - 6) + 3.5));
+        txt += T(d[11], tx(97), fs * 0.8, "start");
+      } else if (b.layout === "ean8") {
+        for (a = 0; a !== 4; a++) txt += T(d[a], tx(3 + 7 * a + 3.5));
+        for (a = 4; a !== 8; a++) txt += T(d[a], tx(36 + 7 * (a - 4) + 3.5));
+      } else {
+        txt += T(d, W / 2);
+      }
+      out += '<g fill="' + fg + '" font-family="OCR-B, \'Courier New\', monospace">' + txt + "</g>";
+    }
+    return {svg: out + "</svg>", w: W, h: totalH};
+  }
+
+  /* =============================================================
+     Contenus des QR codes
+     ============================================================= */
+  var vEsc = function (s) { return s.replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/([,;])/g, "\\$1"); };
+  var mEsc = function (s) { return s.replace(/([\\;,:"])/g, "\\$1"); };
+  var icsDate = function (s) { return s ? s.replace(/[-:]/g, "").slice(0, 13) + "00" : ""; };
+  var phone = function (s) { return s.replace(/[^\d+]/g, ""); };
+  function ibanOk(iban) {
+    if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(iban)) return false;
+    var s = (iban.slice(4) + iban.slice(0, 4)).replace(/[A-Z]/g, function (c) { return c.charCodeAt(0) - 55; }), r = 0;
+    for (var i = 0; i !== s.length; i++) r = (r * 10 + +s[i]) % 97;
+    return r === 1;
+  }
+
+  var TYPES = {
+    url: {label: "Lien vers un site (URL)", help: "Le téléphone ouvre la page web.",
+      fields: [["url", "Adresse de la page", "url", "https://www.exemple.fr", 1]],
+      make: function (v) {
+        var u = v.url.trim(); if (!u) return "";
+        if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = "https://" + u;
+        return u;
+      }},
+    text: {label: "Texte libre", help: "Le texte s’affiche tel quel sur le téléphone.",
+      fields: [["text", "Texte", "textarea", "", 1]],
+      make: function (v) { return v.text; }},
+    vcard: {label: "Carte de visite (vCard / MeCard)", help: "Le téléphone propose d’ajouter le contact. Vous pouvez aussi télécharger la fiche .vcf.",
+      fields: [["fmt", "Format", "select", [["vcard", "vCard 3.0 (le plus compatible)"], ["mecard", "MeCard (plus compact)"]], 1],
+        ["fn", "Prénom", "text"], ["ln", "Nom", "text"], ["org", "Société", "text"], ["title", "Fonction", "text"],
+        ["mob", "Téléphone mobile", "tel"], ["tel", "Téléphone fixe", "tel"], ["email", "E-mail", "email"], ["web", "Site web", "url"],
+        ["street", "Adresse (rue)", "text", "", 1], ["zip", "Code postal", "text"], ["city", "Ville", "text"], ["country", "Pays", "text"],
+        ["note", "Note", "textarea", "", 1]],
+      make: function (v) {
+        if (!v.fn && !v.ln && !v.org) return {err: "Indiquez au moins un prénom, un nom ou une société."};
+        var full = (v.fn + " " + v.ln).trim() || v.org;
+        if (v.fmt === "mecard") {
+          var m = "MECARD:N:" + mEsc(v.ln) + (v.fn ? "," + mEsc(v.fn) : "") + ";";
+          if (v.org) m += "ORG:" + mEsc(v.org) + ";";
+          if (v.mob) m += "TEL:" + mEsc(phone(v.mob)) + ";";
+          if (v.tel) m += "TEL:" + mEsc(phone(v.tel)) + ";";
+          if (v.email) m += "EMAIL:" + mEsc(v.email) + ";";
+          if (v.web) m += "URL:" + mEsc(v.web) + ";";
+          var adr = [v.street, (v.zip + " " + v.city).trim(), v.country].filter(Boolean).join(", ");
+          if (adr) m += "ADR:" + mEsc(adr) + ";";
+          if (v.note || v.title) m += "NOTE:" + mEsc([v.title, v.note].filter(Boolean).join(" – ")) + ";";
+          return m + ";";
+        }
+        var L = ["BEGIN:VCARD", "VERSION:3.0", "N:" + vEsc(v.ln) + ";" + vEsc(v.fn) + ";;;", "FN:" + vEsc(full)];
+        if (v.org) L.push("ORG:" + vEsc(v.org));
+        if (v.title) L.push("TITLE:" + vEsc(v.title));
+        if (v.mob) L.push("TEL;TYPE=CELL:" + phone(v.mob));
+        if (v.tel) L.push("TEL;TYPE=WORK,VOICE:" + phone(v.tel));
+        if (v.email) L.push("EMAIL;TYPE=INTERNET:" + v.email.trim());
+        if (v.web) L.push("URL:" + v.web.trim());
+        if (v.street || v.city || v.zip || v.country) L.push("ADR;TYPE=WORK:;;" + [v.street, v.city, "", v.zip, v.country].map(vEsc).join(";"));
+        if (v.note) L.push("NOTE:" + vEsc(v.note));
+        L.push("END:VCARD");
+        return L.join("\n");
+      },
+      file: function (v, payload) {
+        if (v.fmt === "mecard") return null;
+        return {label: "Télécharger la fiche .vcf", name: noAccent((v.fn + " " + v.ln).trim() || v.org || "contact").replace(/[^\w .-]+/g, "_") + ".vcf", type: "text/vcard", data: payload.replace(/\n/g, "\r\n") + "\r\n"};
+      }},
+    wifi: {label: "Connexion Wi-Fi", help: "Le téléphone se connecte au réseau sans saisir le mot de passe.",
+      fields: [["ssid", "Nom du réseau (SSID)", "text", "", 1], ["sec", "Sécurité", "select", [["WPA", "WPA / WPA2 / WPA3"], ["WEP", "WEP"], ["nopass", "Aucune (réseau ouvert)"]]],
+        ["pass", "Mot de passe", "text"], ["hidden", "Réseau masqué", "checkbox"]],
+      make: function (v) {
+        if (!v.ssid) return {err: "Indiquez le nom du réseau."};
+        if (v.sec !== "nopass" && !v.pass) return {err: "Indiquez le mot de passe, ou choisissez « Aucune » pour un réseau ouvert."};
+        return "WIFI:T:" + v.sec + ";S:" + mEsc(v.ssid) + ";" + (v.sec !== "nopass" ? "P:" + mEsc(v.pass) + ";" : "") + (v.hidden ? "H:true;" : "") + ";";
+      }},
+    email: {label: "E-mail", help: "Le téléphone ouvre un e-mail prêt à envoyer.",
+      fields: [["to", "Destinataire", "email", "contact@exemple.fr", 1], ["subject", "Objet", "text", "", 1], ["body", "Message", "textarea", "", 1]],
+      make: function (v) {
+        if (!v.to) return {err: "Indiquez l’adresse du destinataire."};
+        var q = [];
+        if (v.subject) q.push("subject=" + encodeURIComponent(v.subject));
+        if (v.body) q.push("body=" + encodeURIComponent(v.body));
+        return "mailto:" + v.to.trim() + (q.length ? "?" + q.join("&") : "");
+      }},
+    sms: {label: "SMS", help: "Le téléphone ouvre un SMS prêt à envoyer.",
+      fields: [["num", "Numéro", "tel", "+33612345678"], ["msg", "Message", "textarea", "", 1]],
+      make: function (v) { if (!v.num) return {err: "Indiquez le numéro."}; return "SMSTO:" + phone(v.num) + ":" + v.msg; }},
+    tel: {label: "Appel téléphonique", help: "Le téléphone propose d’appeler ce numéro.",
+      fields: [["num", "Numéro", "tel", "+33123456789"]],
+      make: function (v) { if (!v.num) return {err: "Indiquez le numéro."}; return "tel:" + phone(v.num); }},
+    whatsapp: {label: "WhatsApp", help: "Ouvre une conversation WhatsApp avec ce numéro. Un numéro français commençant par 0 est converti en +33.",
+      fields: [["num", "Numéro", "tel", "06 12 34 56 78"], ["msg", "Message pré-rempli", "textarea", "", 1]],
+      make: function (v) {
+        var n = v.num.replace(/\D/g, "");
+        if (!n) return {err: "Indiquez le numéro."};
+        if (/^0\d{9}$/.test(n)) n = "33" + n.slice(1);
+        return "https://wa.me/" + n + (v.msg ? "?text=" + encodeURIComponent(v.msg) : "");
+      }},
+    geo: {label: "Position sur une carte", help: "Ouvre l’emplacement dans l’application de cartes.",
+      fields: [["lat", "Latitude", "text", "48.8584"], ["lon", "Longitude", "text", "2.2945"],
+        ["mode", "Type de lien", "select", [["maps", "Lien Google Maps (compatible partout)"], ["geo", "Lien geo: (Android)"]], 1]],
+      make: function (v) {
+        var la = parseFloat(String(v.lat).replace(",", ".")), lo = parseFloat(String(v.lon).replace(",", "."));
+        if (isNaN(la) || isNaN(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180) return {err: "Latitude (−90 à 90) et longitude (−180 à 180) en degrés décimaux, par exemple 48.8584 et 2.2945."};
+        return v.mode === "geo" ? "geo:" + la + "," + lo : "https://www.google.com/maps/search/?api=1&query=" + la + "," + lo;
+      }},
+    event: {label: "Événement (agenda)", help: "Le téléphone propose d’ajouter l’événement à l’agenda. Vous pouvez aussi télécharger le fichier .ics.",
+      fields: [["title", "Titre", "text", "", 1], ["start", "Début", "datetime-local"], ["end", "Fin", "datetime-local"],
+        ["loc", "Lieu", "text", "", 1], ["desc", "Description", "textarea", "", 1]],
+      make: function (v) {
+        if (!v.title || !v.start) return {err: "Indiquez au moins un titre et une date de début."};
+        var end = v.end;
+        if (!end) { var d = new Date(v.start); d.setHours(d.getHours() + 1); end = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }
+        if (end < v.start) return {err: "La fin doit être après le début."};
+        var L = ["BEGIN:VEVENT", "SUMMARY:" + vEsc(v.title), "DTSTART:" + icsDate(v.start), "DTEND:" + icsDate(end)];
+        if (v.loc) L.push("LOCATION:" + vEsc(v.loc));
+        if (v.desc) L.push("DESCRIPTION:" + vEsc(v.desc));
+        L.push("END:VEVENT");
+        return L.join("\n");
+      },
+      file: function (v, payload) {
+        var stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+        var body = payload.split("\n");
+        body.splice(1, 0, "UID:" + Date.now() + "@qr-generateur", "DTSTAMP:" + stamp);
+        return {label: "Télécharger le fichier .ics", name: noAccent(v.title || "evenement").replace(/[^\w .-]+/g, "_") + ".ics", type: "text/calendar",
+          data: ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Generateur QR//FR"].concat(body, ["END:VCALENDAR"]).join("\r\n") + "\r\n"};
+      }},
+    epc: {label: "Paiement par virement SEPA (EPC)", help: "Les applications bancaires compatibles pré-remplissent le virement. Norme européenne EPC : la correction d’erreur est fixée à « Moyenne ».",
+      fields: [["name", "Bénéficiaire", "text", "", 1], ["iban", "IBAN", "text", "FR76 …", 1], ["bic", "BIC (facultatif)", "text"], ["amount", "Montant en euros (facultatif)", "text", "49,90"],
+        ["ref", "Motif du virement", "text", "Facture 2026-042", 1]],
+      ecc: 1,
+      make: function (v) {
+        var iban = v.iban.replace(/\s/g, "").toUpperCase(), bic = v.bic.replace(/\s/g, "").toUpperCase();
+        if (!v.name) return {err: "Indiquez le nom du bénéficiaire."};
+        if (v.name.length > 70) return {err: "Nom du bénéficiaire : 70 caractères maximum."};
+        if (!ibanOk(iban)) return {err: "IBAN invalide : vérifiez sa saisie."};
+        if (bic && !/^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(bic)) return {err: "BIC invalide (8 ou 11 caractères)."};
+        var amt = "";
+        if (v.amount.trim()) {
+          var a = parseFloat(v.amount.replace(/\s/g, "").replace(",", "."));
+          if (isNaN(a) || a < 0.01 || a > 999999999.99) return {err: "Montant invalide (de 0,01 à 999 999 999,99 €)."};
+          amt = "EUR" + a.toFixed(2);
+        }
+        if (v.ref.length > 140) return {err: "Motif : 140 caractères maximum."};
+        return ["BCD", "002", "1", "SCT", bic, v.name.trim(), iban, amt, "", "", v.ref.trim()].join("\n");
+      }}
+  };
+
+  /* --- Formulaire dynamique --- */
+  var form = $("bq-form");
+  Object.keys(TYPES).forEach(function (k) { var o = document.createElement("option"); o.value = k; o.textContent = TYPES[k].label; $("bq-type").append(o); });
+  function buildForm() {
+    var t = TYPES[$("bq-type").value];
+    $("bq-thelp").textContent = t.help;
+    form.textContent = "";
+    t.fields.forEach(function (f) {
+      var wrap = document.createElement("div"), id = "bq-f-" + f[0], inp;
+      if (f[4] || f[2] === "textarea") wrap.className = "bq-wide";
+      if (f[2] === "checkbox") {
+        var lab = document.createElement("label"); lab.className = "bq-chk";
+        inp = document.createElement("input"); inp.type = "checkbox"; inp.id = id;
+        lab.append(inp, " " + f[1]); wrap.append(lab); wrap.style.alignSelf = "end";
+      } else {
+        var l = document.createElement("label"); l.className = "bq-l"; l.htmlFor = id; l.textContent = f[1];
+        if (f[2] === "select") {
+          inp = document.createElement("select"); inp.className = "form-select";
+          f[3].forEach(function (o) { var op = document.createElement("option"); op.value = o[0]; op.textContent = o[1]; inp.append(op); });
+        } else if (f[2] === "textarea") {
+          inp = document.createElement("textarea"); inp.className = "form-control";
+        } else {
+          inp = document.createElement("input"); inp.type = f[2]; inp.className = "form-control";
+          if (f[3]) inp.placeholder = f[3];
+        }
+        inp.id = id; wrap.append(l, inp);
+      }
+      inp.addEventListener("input", updateQR); inp.addEventListener("change", updateQR);
+      form.append(wrap);
+    });
+    $("bq-ecc").disabled = t.ecc != null;
+    if (t.ecc != null) $("bq-ecc").value = String(t.ecc);
+    updateQR();
+  }
+  function values() {
+    var v = {};
+    TYPES[$("bq-type").value].fields.forEach(function (f) {
+      var e = $("bq-f-" + f[0]); v[f[0]] = f[2] === "checkbox" ? e.checked : e.value;
+    });
+    return v;
+  }
+
+  /* --- Rendu QR --- */
+  var qrState = null;
+  function qrSVG(q, px) {
+    var mg = Math.max(0, Math.min(10, parseInt($("bq-margin").value, 10) || 0)), n = q.size + mg * 2;
+    var fg = $("bq-qfg").value, bg = $("bq-qbg").value, tr = $("bq-qtr").checked, path = "";
+    for (var y = 0; y !== q.size; y++) {
+      var x = 0;
+      while (x !== q.size) {
+        if (q.modules[y][x]) { var s = x; while (x !== q.size && q.modules[y][x]) x++; path += "M" + (s + mg) + " " + (y + mg) + "h" + (x - s) + "v1h-" + (x - s) + "z"; }
+        else x++;
+      }
+    }
+    var lg = "";
+    if (logo) {
+      var pct = parseInt($("bq-logo-size").value, 10) / 100, pad = $("bq-logo-pad").checked;
+      var L = Math.round(q.size * pct); if ((q.size - L) % 2) L++;
+      var o = (q.size - L) / 2 + mg, inner = pad ? L - 1 : L;
+      var ar = logo.w / logo.h, iw = ar >= 1 ? inner : inner * ar, ih = ar >= 1 ? inner / ar : inner;
+      if (pad) lg += '<rect x="' + o + '" y="' + o + '" width="' + L + '" height="' + L + '" rx="' + ($("bq-logo-round").checked ? L * 0.12 : 0) + '" fill="' + (tr ? "#ffffff" : bg) + '"/>';
+      lg += '<image href="' + logo.url + '" x="' + (o + (L - iw) / 2) + '" y="' + (o + (L - ih) / 2) + '" width="' + iw + '" height="' + ih + '" preserveAspectRatio="xMidYMid meet"/>';
+      if (pad) {
+        // Les modules sous le cadre sont retirés pour que le cadre soit net
+        var cut = function (xx, yy) { return xx >= o - mg && xx < o - mg + L && yy >= o - mg && yy < o - mg + L; };
+        path = "";
+        for (var y2 = 0; y2 !== q.size; y2++) {
+          var x2 = 0;
+          while (x2 !== q.size) {
+            if (q.modules[y2][x2] && !cut(x2, y2)) { var s2 = x2; while (x2 !== q.size && q.modules[y2][x2] && !cut(x2, y2)) x2++; path += "M" + (s2 + mg) + " " + (y2 + mg) + "h" + (x2 - s2) + "v1h-" + (x2 - s2) + "z"; }
+            else x2++;
+          }
+        }
+      }
+    }
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + px + '" height="' + px + '" viewBox="0 0 ' + n + " " + n + '" shape-rendering="crispEdges">' +
+      (tr ? "" : '<rect width="' + n + '" height="' + n + '" fill="' + bg + '"/>') + '<path fill="' + fg + '" d="' + path + '"/>' +
+      (lg ? '<g shape-rendering="auto">' + lg + "</g>" : "") + "</svg>";
+  }
+
+  /* --- Logo au centre --- */
+  var logo = null, eccBeforeLogo = null;
+  function loadLogo(file) {
+    if (!file || !/^image\//.test(file.type)) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var w = img.naturalWidth || 512, h = img.naturalHeight || 512, k = Math.min(1, 512 / Math.max(w, h));
+        var c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        logo = {url: c.toDataURL("image/png"), w: c.width, h: c.height};
+        $("bq-logo-th").src = logo.url; $("bq-logo-th").hidden = false;
+        $("bq-logo-del").hidden = false; $("bq-logo-set").hidden = false; $("bq-logo-btn").textContent = "Changer de logo";
+        if (!$("bq-ecc").disabled && $("bq-ecc").value !== "3") { eccBeforeLogo = $("bq-ecc").value; $("bq-ecc").value = "3"; }
+        updateQR();
+      };
+      img.onerror = function () { alert("Ce fichier image n’a pas pu être lu."); };
+      img.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+  }
+  $("bq-logo-btn").addEventListener("click", function () { $("bq-logo").click(); });
+  $("bq-logo").addEventListener("change", function () { loadLogo(this.files[0]); this.value = ""; });
+  $("bq-logo-del").addEventListener("click", function () {
+    logo = null;
+    $("bq-logo-th").hidden = true; $("bq-logo-del").hidden = true; $("bq-logo-set").hidden = true; $("bq-logo-btn").textContent = "Ajouter un logo";
+    if (eccBeforeLogo != null && !$("bq-ecc").disabled) $("bq-ecc").value = eccBeforeLogo;
+    eccBeforeLogo = null;
+    updateQR();
+  });
+  ["bq-logo-size", "bq-logo-pad", "bq-logo-round"].forEach(function (id) { $(id).addEventListener("input", updateQR); $(id).addEventListener("change", updateQR); });
+  $("bq-logo-size").addEventListener("input", function () { $("bq-logo-sv").textContent = this.value; });
+  var lum = function (h) { var n = parseInt(h.slice(1), 16); return ((n >> 16) & 255) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114; };
+  function updateQR() {
+    var t = TYPES[$("bq-type").value], v = values(), res = t.make(v), msg = $("bq-qmsg"), prev = $("bq-qprev");
+    var payload = typeof res === "string" ? res : "", err = res && res.err;
+    $("bq-payload").value = payload;
+    msg.className = "bq-msg"; msg.textContent = "";
+    qrState = null; $("bq-qfile").hidden = true;
+    var touched = t.fields.some(function (f) { var x = v[f[0]]; return f[2] !== "select" && f[2] !== "checkbox" && x; });
+    if (!touched) { prev.innerHTML = '<div class="bq-ph">Remplissez le formulaire : le QR code apparaît ici.</div>'; $("bq-qinfo").textContent = ""; setQBtns(false); return; }
+    if (err || !payload) { msg.className = "bq-msg err"; msg.textContent = err || "Contenu vide."; prev.innerHTML = '<div class="bq-ph">QR code en attente</div>'; $("bq-qinfo").textContent = ""; setQBtns(false); return; }
+    var e = parseInt($("bq-ecc").value, 10), q = QR.encode(payload, e);
+    if (!q) { msg.className = "bq-msg err"; msg.textContent = "Contenu trop long pour un QR code avec ce niveau de correction. Raccourcissez-le ou baissez la correction d’erreur."; prev.innerHTML = ""; setQBtns(false); return; }
+    qrState = {q: q, payload: payload};
+    prev.innerHTML = qrSVG(q, 280);
+    $("bq-qinfo").textContent = "Version " + q.version + " · " + q.size + " × " + q.size + " modules · " + q.bytes + " octets";
+    var warns = [];
+    if (q.version >= 15) warns.push("QR code très dense : imprimez-le grand (au moins 4 cm) ou réduisez le contenu.");
+    if (logo) {
+      var ecc = parseInt($("bq-ecc").value, 10), ls = parseInt($("bq-logo-size").value, 10);
+      if (ecc <= 1 && ls > 15) warns.push("Avec un logo, utilisez la correction « Maximale » ou un logo plus petit (15 % au plus) : sinon le QR code risque d’être illisible.");
+      else if (ecc === 2 && ls > 22) warns.push("Logo grand pour la correction « Élevée » : passez en « Maximale » ou réduisez le logo.");
+      else if (q.version <= 2 && ls > 22) warns.push("QR code très simple : réduisez un peu le logo pour garder une bonne lecture.");
+      warns.push("Testez toujours le QR code avec plusieurs téléphones avant de l’imprimer.");
+    }
+    if (!$("bq-qtr").checked && lum($("bq-qfg").value) > lum($("bq-qbg").value) - 80) warns.push("Contraste faible : le QR code doit être plus foncé que le fond pour être lu par tous les téléphones.");
+    if (warns.length) { msg.className = "bq-msg warn"; msg.textContent = warns.join(" "); }
+    if (t.file) {
+      var f = t.file(v, payload);
+      if (f) { var b = $("bq-qfile"); b.hidden = false; b.textContent = f.label; b.onclick = function () { save(new Blob([f.data], {type: f.type + ";charset=utf-8"}), f.name); }; }
+    }
+    setQBtns(true);
+  }
+  function setQBtns(on) { ["bq-qpng", "bq-qsvg", "bq-qcopy"].forEach(function (id) { $(id).disabled = !on; }); }
+
+  /* --- Rendu code-barres --- */
+  var bcState = null;
+  function updateBC() {
+    var f = $("bq-bfmt").value, msg = $("bq-bmsg"), prev = $("bq-bprev");
+    $("bq-bhelp").textContent = BC[f].help;
+    $("bq-bdata").placeholder = BC[f].ph;
+    $("bq-b39w").hidden = f !== "code39";
+    var b = buildBarcode();
+    msg.className = "bq-msg"; msg.textContent = ""; bcState = null;
+    if (b.empty) { prev.innerHTML = '<div class="bq-ph">Saisissez les données ou cliquez sur « Exemple ».</div>'; $("bq-binfo").textContent = ""; setBBtns(false); return; }
+    if (b.err) { msg.className = "bq-msg err"; msg.textContent = b.err; prev.innerHTML = '<div class="bq-ph">Code-barres en attente</div>'; $("bq-binfo").textContent = ""; setBBtns(false); return; }
+    bcState = b;
+    var r = barcodeSVG(b, 1);
+    prev.innerHTML = r.svg;
+    $("bq-binfo").textContent = b.m.length + " modules · " + Math.round(r.w) + " × " + Math.round(r.h) + " px" + (b.info ? " · " + b.info : "");
+    if (b.warn) { msg.className = "bq-msg warn"; msg.textContent = b.warn; }
+    setBBtns(true);
+  }
+  function setBBtns(on) { ["bq-bpng", "bq-bsvg", "bq-bcopy"].forEach(function (id) { $(id).disabled = !on; }); }
+
+  /* --- Export --- */
+  function save(blob, name) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 15000);
+  }
+  function svgToPng(svg, w, h) {
+    return new Promise(function (ok, ko) {
+      var img = new Image();
+      img.onload = function () {
+        var c = document.createElement("canvas"); c.width = Math.round(w); c.height = Math.round(h);
+        var x = c.getContext("2d"); x.imageSmoothingEnabled = false; x.drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(function (b) { b ? ok(b) : ko(); }, "image/png");
+      };
+      img.onerror = ko;
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    });
+  }
+  var fileBase = function (s) { return noAccent(s || "code").replace(/^[a-z]+:\/*/i, "").replace(/[^\w.-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "code"; };
+  function qrPx() { return Math.max(100, Math.min(4000, parseInt($("bq-qsize").value, 10) || 600)); }
+  function qrName(ext) {
+    var t = $("bq-type").value, v = values();
+    var label = t === "vcard" ? ((v.fn + " " + v.ln).trim() || v.org) : t === "wifi" ? "wifi-" + v.ssid : t === "event" ? v.title : t === "epc" ? "virement-" + v.name : qrState.payload.split("\n")[0];
+    return "qr-" + (t === "wifi" || t === "epc" ? "" : t + "-") + fileBase(label) + "." + ext;
+  }
+  async function copyImg(promise, btn, label) {
+    try { await navigator.clipboard.write([new ClipboardItem({"image/png": promise})]); btn.textContent = "Image copiée ✓"; }
+    catch (e) { btn.textContent = "Copie non prise en charge"; }
+    setTimeout(function () { btn.textContent = label; }, 2000);
+  }
+  $("bq-qpng").addEventListener("click", function () { if (!qrState) return; var p = qrPx(); svgToPng(qrSVG(qrState.q, p), p, p).then(function (b) { save(b, qrName("png")); }); });
+  $("bq-qsvg").addEventListener("click", function () { if (!qrState) return; save(new Blob([qrSVG(qrState.q, qrPx())], {type: "image/svg+xml"}), qrName("svg")); });
+  $("bq-qcopy").addEventListener("click", function () { if (!qrState) return; var p = qrPx(); copyImg(svgToPng(qrSVG(qrState.q, p), p, p), this, "Copier l’image"); });
+  var bcName = function (ext) { return $("bq-bfmt").value + "-" + fileBase(bcState.text) + "." + ext; };
+  $("bq-bpng").addEventListener("click", function () { if (!bcState) return; var r = barcodeSVG(bcState, 1); svgToPng(r.svg, r.w, r.h).then(function (b) { save(b, bcName("png")); }); });
+  $("bq-bsvg").addEventListener("click", function () { if (!bcState) return; save(new Blob([barcodeSVG(bcState, 1).svg], {type: "image/svg+xml"}), bcName("svg")); });
+  $("bq-bcopy").addEventListener("click", function () { if (!bcState) return; var r = barcodeSVG(bcState, 1); copyImg(svgToPng(r.svg, r.w, r.h), this, "Copier l’image"); });
+
+  /* --- Événements --- */
+  root.querySelectorAll(".bq-tab").forEach(function (t) {
+    t.addEventListener("click", function () {
+      root.querySelectorAll(".bq-tab").forEach(function (x) { x.classList.toggle("on", x === t); });
+      $("bq-pane-qr").hidden = t.getAttribute("data-tab") !== "qr";
+      $("bq-pane-bc").hidden = t.getAttribute("data-tab") !== "bc";
+    });
+  });
+  $("bq-type").addEventListener("change", buildForm);
+  ["bq-ecc", "bq-margin", "bq-qfg", "bq-qbg", "bq-qtr", "bq-qsize"].forEach(function (id) { $(id).addEventListener("input", updateQR); $(id).addEventListener("change", updateQR); });
+  ["bq-bfmt", "bq-bdata", "bq-b39c", "bq-bx", "bq-bh", "bq-bfg", "bq-bbg", "bq-btr", "bq-btxt"].forEach(function (id) { $(id).addEventListener("input", updateBC); $(id).addEventListener("change", updateBC); });
+  $("bq-bfmt").addEventListener("change", function () { $("bq-bdata").value = ""; updateBC(); $("bq-bdata").focus(); });
+  $("bq-bex").addEventListener("click", function () { $("bq-bdata").value = BC[$("bq-bfmt").value].ex; updateBC(); });
+
+  root._bq = {QR: QR, code128: code128, code39: code39, gs1: gs1, ean13: ean13, ean8: ean8, itf: itf, gtinCheck: gtinCheck};
+  buildForm();
+  updateBC();
+})();
+</script>
+</div>
+<script>
+// Dans le site : pas de barre de défilement, et la page reçoit la hauteur de l'outil
+(function(){
+  if(window.parent===window)return;
+  document.documentElement.style.overflow='hidden';
+  var outil=document.getElementById('outil'),derniere=0;
+  function envoyer(){
+    var h=Math.ceil(outil.getBoundingClientRect().height);
+    if(h===derniere)return;
+    derniere=h;
+    window.parent.postMessage({type:'captain:hauteur',hauteur:h},'*');
+  }
+  new ResizeObserver(envoyer).observe(outil);
+  envoyer();
+})();
+</script>
+</body>
+</html>
